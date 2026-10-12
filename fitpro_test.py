@@ -23,6 +23,12 @@ Stages (run in order, stop if anything looks wrong):
 Deliberately NOT implemented: Update, EnterBootloader, Calibrate, Reset.
 
 ssh:  ssh u0_a60@192.168.68.102 -p 8022 
+
+Bit order:
+=========BYTE 1=========|=========BYTE 2=========
+07 06 05 04 03 02 01 00 | 15 14 13 12 11 10 9 8 | ...
+^
+Distance                        ^ Calories
 """
 import sys, os, time, argparse
 
