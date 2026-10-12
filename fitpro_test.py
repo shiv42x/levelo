@@ -21,6 +21,8 @@ Stages (run in order, stop if anything looks wrong):
     setres N    WRITES     target resistance (needs --max MAXLEVEL), start low
 
 Deliberately NOT implemented: Update, EnterBootloader, Calibrate, Reset.
+
+ssh:  ssh u0_a60@192.168.68.102 -p 8022 
 """
 import sys, os, time, argparse
 
