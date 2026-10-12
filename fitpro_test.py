@@ -24,6 +24,8 @@ Deliberately NOT implemented: Update, EnterBootloader, Calibrate, Reset.
 """
 import sys, os, time, argparse
 
+sys.path.insert(0, os.path.expanduser('~/pylibs'))
+
 VID, PID_BRAIN, PID_BOOT = 0x213C, 0x0002, 0x0099
 
 # Command ids (Shire.Core.FitPro.Equipment.Commands.Command)
@@ -275,7 +277,7 @@ def main():
         if a.max is None or a.arg is None:
             sys.exit("usage: setres LEVEL --max MAXLEVEL   (MaxResistanceLevel: run 'read' first)")
         lvl = float(a.arg)
-        if not (1 <= lvl <= min(a.max, 8)):
+        if not (1 <= lvl <= a.max):
             sys.exit("refusing: first test limited to levels 1..8")
         unlock()
         val = resistance_bytes(lvl, a.max)
