@@ -228,6 +228,7 @@ def main():
     ap.add_argument("--max", type=int, help="setres: MaxResistanceLevel of your bike")
     ap.add_argument("--dev", type=lambda x: int(x, 0), default=None,
                     help="device byte for read/write (default: responder id from DeviceInfo)")
+    ap.add_argument("--nounlock", action="store_true", help="skip VerifySecurity (test only)")
     a = ap.parse_args()
 
     if a.stage == "selftest":
@@ -267,6 +268,8 @@ def main():
         return
 
     def unlock():
+        if a.nounlock:
+            print("[unlock] SKIPPED (--nounlock)"); return  
         di, si, vi = info["devinfo"], info["sysinfo"], info["verinfo"]
         c = verify_security_content(di["serial"], si["part"], si["model"], vi["master_lib_version"])
         r = b.xfer(frame(dev, CMD_VERIFY, c))
