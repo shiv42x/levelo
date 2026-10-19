@@ -1,0 +1,25 @@
+/data/data/com.termux/files/home/ifit/fitpro_test.py:136: DeprecationWarning: Use "with USBContext() as context:" for safer cleanup on interpreter shutdown. See also USBContext.open().
+  self.h = self.ctx.wrapSysDevice(fd)
+[usb] vid=0x213c pid=0x0002
+[usb] interface-0 endpoints (addr, xfer-type): [('0x81', 3), ('0x2', 3)]
+[usb] using read=0x81 write=0x02
+  >> 02 04 81 87
+  << 07 1d 81 02 53 01 03 00 00 00 00 ff 0f bc ff fd c3 fc ff ca b4 e7 07 c0 c0 d5 10 98 eb (checksum ok)
+  >> 02 06 82 00 00 8a
+  << 07 21 82 02 64 00 01 8e 63 01 00 28 a2 06 00 1c 00 25 7d 00 00 6c dc 02 64 00 00 00 01 02 00 00 42 (checksum ok)
+  >> 02 04 84 8a
+  << 07 1c 84 02 53 a2 02 30 2e 31 2e 32 33 34 35 36 37 38 39 2e 30 31 32 33 01 2a 03 2b (checksum ok)
+[devinfo] {'device': 7, 'status': 2, 'sw': 83, 'hw': 1, 'serial': 3, 'manufacturer': 65280, 'sections': 15}
+[supported bitfields] Resistance=2, Watts=3, CurrentDistance=4, Rpm=5, KeyObject=7, ?8=8, Volume=9, Pulse=10, RunningTime=11, WorkoutMode=12, Calories=13, AudioSource=14, LapTime=15, ActualKph=16, ActualResistance=18, ActualDistance=19, CurrentTime=20, CurrentCalories=21, GoalTime=22, IntervalKph=23, Age=24, Weight=25, MaxKph=30, MinKph=31, IdleTimeout=34, PauseTimeout=35, SystemUnits=36, Gender=37, FirstName=38, LastName=39, UserName=40, Height=41, MaxResistanceLevel=42, MaxWeight=43, WarmupDistance=44, WarmupTime=45, WarmupTimeout=46, WarmupCalories=47, MaxPulse=49, WtMaxKph=51, AverageWatts=54, MaxWatts=55, KphGoal=58, ResistanceGoal=60, WattGoal=61, RpmGoal=63, DistanceGoal=64, PulseGoal=65, StartUpTime=66, MotorTotalDistance=69, TotalTime=70, CoolDownTimeout=71, CoolDownTime=72, CoolDownDistance=73, CoolDownCalories=74, IntervalRpm=86, IntervalResistance=87, GoalCalories=94, IdleModeLockout=95, StartRequested=96, FanState=98, ActivationLock=100, ?102=102, PausedTime=103, RequireStartRequested=108, IsClubUnit=115, IsReadyToDisconnect=116, IsConstantWattsMode=119
+[sysinfo] {'config_size': 100, 'configuration': 1, 'model': 91022, 'part': 434728}
+[verinfo] {'master_lib_version': 83, 'build': 674}
+[i] using device byte 0x07 for read/write/unlock
+  >> 07 28 90 07 01 b3 40 df 74 0b a0 4f ec 83 20 df 74 2b c0 6f 3c f3 80 5f 14 ab 60 2f ec a3 60 5f 14 cb 80 98 02 00 00 e6
+  << 07 06 90 02 08 a7 (checksum ok)
+[unlock] status byte = 2 (2 = Done, 8 = SecurityBlock)
+[setres] level 16.0 -> raw 3a1c
+  >> 07 0c 02 01 04 3a 1c 03 04 00 04 7b
+  << 07 09 02 02 3a 1c d0 07 41 (checksum ok)
+[setres] read-back:
+  >> 07 09 02 00 03 04 00 04 1d
+  << 07 09 02 02 3a 1c c4 09 37 (checksum ok)
