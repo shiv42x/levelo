@@ -1,0 +1,32 @@
+# Gradle & Android build outputs
+.gradle/
+build/
+app/build/
+app/.cxx/
+.cxx/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Native build artifacts
+*.so
+*.o
+*.a
+*.obj
+*.lib
+*.dll
+*.exe
+
+# Keystores & local config
+*.keystore
+*.jks
+local.properties
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
