@@ -6,51 +6,42 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.graphics.Color;
 import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbDeviceConnection;
 import android.hardware.usb.UsbManager;
 import android.opengl.GLSurfaceView;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.view.Gravity;
-import android.widget.Button;
-import android.widget.FrameLayout;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 import java.util.HashMap;
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 
 public class MainActivity extends Activity {
+    // Runs once when MainActivity class is loaded; loads libnordictrack_native.so from the APK.
     static {
         System.loadLibrary("nordictrack_native");
     }
 
+    // Unique broadcast action name so we know when the user answers Android's USB permission dialog.
     private static final String ACTION_USB_PERMISSION = "com.ifit.dashboard.USB_PERMISSION";
+
+    // Hardware IDs for the NordicTrack BrainBoard.
     private static final int TARGET_VID = 0x213c;
     private static final int TARGET_PID = 0x0002;
 
+    // `native` means "no Java body here — look for this function in C++ via JNI".
     private static native void nativeOnSurfaceCreated();
     private static native void nativeOnSurfaceChanged(int width, int height);
     private static native void nativeOnDrawFrame();
+    private static native void nativeOnTouch(int action, float x, float y);
     private static native boolean nativeInitUsb(int fd, int vid, int pid);
-    private static native void nativeAdjustResistance(int delta);
-    private static native int nativeGetResistance();
-    private static native int nativeGetRpm();
-    private static native String nativeGetStatus();
     private static native void nativeShutdownUsb();
 
     private GLSurfaceView glView;
     private UsbManager usbManager;
+    // Must stay referenced in Java; if closed/GC'd, Android closes the underlying file descriptor.
     private UsbDeviceConnection usbConnection;
-    private TextView statusView;
-    private TextView resistanceView;
-    private TextView rpmView;
-    private final Handler uiHandler = new Handler(Looper.getMainLooper());
 
+    // Callback invoked by Android when the user taps Allow/Deny on the USB permission popup.
     private final BroadcastReceiver usbReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -58,20 +49,8 @@ public class MainActivity extends Activity {
                 UsbDevice device = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
                 if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false) && device != null) {
                     openUsbDevice(device);
-                } else {
-                    statusView.setText("USB permission denied");
                 }
             }
-        }
-    };
-
-    private final Runnable uiRefreshRunnable = new Runnable() {
-        @Override
-        public void run() {
-            resistanceView.setText("RES: " + nativeGetResistance());
-            rpmView.setText("RPM: " + nativeGetRpm());
-            statusView.setText(nativeGetStatus());
-            uiHandler.postDelayed(this, 150);
         }
     };
 
@@ -79,87 +58,35 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        FrameLayout root = new FrameLayout(this);
-
         glView = new GLSurfaceView(this);
-        glView.setEGLContextClientVersion(3);
+        glView.setEGLContextClientVersion(3);  // Request an OpenGL ES 3.x context.
         glView.setRenderer(new GLSurfaceView.Renderer() {
             @Override
             public void onSurfaceCreated(GL10 gl, EGLConfig config) {
-                nativeOnSurfaceCreated();
+                nativeOnSurfaceCreated();  // Runs once on the GL thread when the surface is ready.
             }
 
             @Override
             public void onSurfaceChanged(GL10 gl, int width, int height) {
-                nativeOnSurfaceChanged(width, height);
+                nativeOnSurfaceChanged(width, height);  // Runs on startup and any screen resize.
             }
 
             @Override
             public void onDrawFrame(GL10 gl) {
-                nativeOnDrawFrame();
+                nativeOnDrawFrame();  // Runs ~60 times/sec on the GL thread.
             }
         });
-        root.addView(glView);
-
-        LinearLayout overlay = new LinearLayout(this);
-        overlay.setOrientation(LinearLayout.VERTICAL);
-        overlay.setGravity(Gravity.CENTER_HORIZONTAL);
-        overlay.setPadding(32, 32, 32, 32);
-
-        statusView = new TextView(this);
-        statusView.setTextColor(Color.LTGRAY);
-        statusView.setTextSize(16f);
-        statusView.setText("Initializing USB...");
-        overlay.addView(statusView);
-
-        LinearLayout metricsRow = new LinearLayout(this);
-        metricsRow.setOrientation(LinearLayout.HORIZONTAL);
-        metricsRow.setGravity(Gravity.CENTER);
-        metricsRow.setPadding(0, 24, 0, 24);
-
-        resistanceView = new TextView(this);
-        resistanceView.setTextColor(Color.WHITE);
-        resistanceView.setTextSize(42f);
-        resistanceView.setPadding(32, 0, 32, 0);
-        resistanceView.setText("RES: --");
-
-        rpmView = new TextView(this);
-        rpmView.setTextColor(Color.CYAN);
-        rpmView.setTextSize(42f);
-        rpmView.setPadding(32, 0, 32, 0);
-        rpmView.setText("RPM: --");
-
-        metricsRow.addView(resistanceView);
-        metricsRow.addView(rpmView);
-        overlay.addView(metricsRow);
-
-        LinearLayout buttonsRow = new LinearLayout(this);
-        buttonsRow.setOrientation(LinearLayout.HORIZONTAL);
-        buttonsRow.setGravity(Gravity.CENTER);
-
-        Button decBtn = new Button(this);
-        decBtn.setText("  -1 RES  ");
-        decBtn.setTextSize(24f);
-        decBtn.setOnClickListener(v -> nativeAdjustResistance(-1));
-
-        Button incBtn = new Button(this);
-        incBtn.setText("  +1 RES  ");
-        incBtn.setTextSize(24f);
-        incBtn.setOnClickListener(v -> nativeAdjustResistance(1));
-
-        buttonsRow.addView(decBtn);
-        buttonsRow.addView(incBtn);
-        overlay.addView(buttonsRow);
-
-        root.addView(overlay);
-        setContentView(root);
+        // Forward touch events (action = DOWN/MOVE/UP, x/y in screen pixels) to C++.
+        glView.setOnTouchListener((v, event) -> {
+            nativeOnTouch(event.getActionMasked(), event.getX(), event.getY());
+            return true;  // true = we consumed the touch event.
+        });
+        setContentView(glView);  // Make glView fill the entire screen.
 
         usbManager = (UsbManager) getSystemService(Context.USB_SERVICE);
-        IntentFilter filter = new IntentFilter(ACTION_USB_PERMISSION);
-        registerReceiver(usbReceiver, filter);
-
+        // Listen for our custom USB permission broadcast.
+        registerReceiver(usbReceiver, new IntentFilter(ACTION_USB_PERMISSION));
         findAndRequestUsb();
-        uiHandler.post(uiRefreshRunnable);
     }
 
     private void findAndRequestUsb() {
@@ -167,43 +94,40 @@ public class MainActivity extends Activity {
         for (UsbDevice device : devices.values()) {
             if (device.getVendorId() == TARGET_VID && device.getProductId() == TARGET_PID) {
                 if (usbManager.hasPermission(device)) {
-                    openUsbDevice(device);
+                    openUsbDevice(device);  // Already permitted -> open immediately.
                 } else {
+                    // PendingIntent lets Android send the ACTION_USB_PERMISSION broadcast back to us.
                     PendingIntent pi = PendingIntent.getBroadcast(this, 0, new Intent(ACTION_USB_PERMISSION), 0);
                     usbManager.requestPermission(device, pi);
-                    statusView.setText("Requesting USB permission...");
                 }
                 return;
             }
         }
-        statusView.setText("BrainBoard (213c:0002) not found");
     }
 
     private void openUsbDevice(UsbDevice device) {
-        usbConnection = usbManager.openDevice(device);
-        if (usbConnection == null) {
-            statusView.setText("openDevice() returned null");
-            return;
+        usbConnection = usbManager.openDevice(device);  // Opens the USB device and returns a handle.
+        if (usbConnection != null) {
+            // getFileDescriptor() returns the integer Linux fd that libusb_wrap_sys_device() needs.
+            nativeInitUsb(usbConnection.getFileDescriptor(), device.getVendorId(), device.getProductId());
         }
-        nativeInitUsb(usbConnection.getFileDescriptor(), device.getVendorId(), device.getProductId());
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (glView != null) glView.onResume();
+        if (glView != null) glView.onResume();  // Resume GL render thread when app comes to foreground.
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        if (glView != null) glView.onPause();
+        if (glView != null) glView.onPause();  // Pause GL render thread when app goes to background.
     }
 
     @Override
     protected void onDestroy() {
-        uiHandler.removeCallbacks(uiRefreshRunnable);
-        nativeShutdownUsb();
+        nativeShutdownUsb();  // Stop C++ polling thread BEFORE closing the Java USB connection.
         if (usbConnection != null) {
             usbConnection.close();
             usbConnection = null;
