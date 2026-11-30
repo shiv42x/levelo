@@ -2,6 +2,7 @@
 
 #include <android/log.h>
 #include <libusb.h>
+#include <cstdio>
 #include <iomanip>
 #include <sstream>
 
@@ -9,18 +10,21 @@
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 
-namespace fitpro {
+namespace fitness_app {
 
 namespace {
 
 constexpr int kVendorId        = 0x213c;
 constexpr int kProductId       = 0x0002;
-constexpr int kBootloaderPid   = 0x0099;  // Bootloader mode: never talk to it.
-constexpr uint8_t kEndpointIn  = 0x81;    // Interrupt IN endpoint (device -> tablet)
-constexpr uint8_t kEndpointOut = 0x02;    // Interrupt OUT endpoint (tablet -> device)
+constexpr int kBootloaderPid   = 0x0099;
+constexpr uint8_t kEndpointIn  = 0x81;
+constexpr uint8_t kEndpointOut = 0x02;
 constexpr int kTimeoutMs       = 100;
 
-std::string toHex(const uint8_t* data, size_t len) {
+std::string toHex(
+    const uint8_t* data,
+    size_t         len
+) {
     std::ostringstream oss;
     for (size_t i = 0; i < len; ++i) {
         if (i > 0) oss << ' ';
@@ -35,7 +39,12 @@ UsbTransport::~UsbTransport() {
     close();
 }
 
-bool UsbTransport::openFromFd(int fd, int vid, int pid, std::string& out_error) {
+bool UsbTransport::openFromFd(
+    int          fd,
+    int          vid,
+    int          pid,
+    std::string& out_error
+) {
     close();
 
     if (pid == kBootloaderPid) {
@@ -49,7 +58,6 @@ bool UsbTransport::openFromFd(int fd, int vid, int pid, std::string& out_error) 
         return false;
     }
 
-    // Unrooted Android forbids scanning /dev/bus/usb; tell libusb to skip discovery.
     int rc = libusb_set_option(nullptr, LIBUSB_OPTION_NO_DEVICE_DISCOVERY);
     if (rc != LIBUSB_SUCCESS) {
         out_error = std::string("libusb_set_option failed: ") + libusb_error_name(rc);
@@ -64,7 +72,6 @@ bool UsbTransport::openFromFd(int fd, int vid, int pid, std::string& out_error) 
         return false;
     }
 
-    // Wrap the file descriptor that Java's UsbManager opened for us.
     rc = libusb_wrap_sys_device(ctx_, static_cast<intptr_t>(fd), &handle_);
     if (rc != LIBUSB_SUCCESS || !handle_) {
         out_error = std::string("libusb_wrap_sys_device failed: ") + libusb_error_name(rc);
@@ -77,7 +84,6 @@ bool UsbTransport::openFromFd(int fd, int vid, int pid, std::string& out_error) 
         libusb_detach_kernel_driver(handle_, 0);
     }
 
-    // Claim interface 0 (fails with LIBUSB_ERROR_BUSY if iFit app is still holding it).
     rc = libusb_claim_interface(handle_, 0);
     if (rc != LIBUSB_SUCCESS) {
         out_error = std::string("libusb_claim_interface(0) failed: ") + libusb_error_name(rc);
@@ -102,14 +108,18 @@ void UsbTransport::close() {
     }
 }
 
-bool UsbTransport::exchange(const std::vector<uint8_t>& req, std::vector<uint8_t>& reply, std::string& out_error) {
+bool UsbTransport::exchange(
+    const std::vector<uint8_t>& req,
+    std::vector<uint8_t>&       reply,
+    std::string&                out_error
+) {
     if (!handle_) {
         out_error = "USB not open";
         return false;
     }
 
     int transferred = 0;
-    uint8_t tx[64] = {};  // BrainBoard uses fixed 64-byte interrupt packets.
+    uint8_t tx[64] = {};
     size_t tx_len = std::min(req.size(), sizeof(tx));
     std::copy(req.begin(), req.begin() + tx_len, tx);
 
@@ -135,33 +145,36 @@ bool UsbTransport::exchange(const std::vector<uint8_t>& req, std::vector<uint8_t
     return true;
 }
 
-bool UsbTransport::handshake(BoardInfo& out_info, std::string& out_error) {
+bool UsbTransport::handshake(
+    BoardInfo&   out_info,
+    std::string& out_error
+) {
     std::vector<uint8_t> reply, payload;
     uint8_t dev = 0, cmd = 0;
     CmdStatus status = CmdStatus::UnknownFailure;
 
-    // 1. DeviceInfo (0x81) -> gives us device_id (0x07) and serial.
+    // 1. DeviceInfo (0x81)
     if (!exchange(buildDeviceInfoReq(), reply, out_error)) return false;
     if (!parseFrame(reply, dev, cmd, status, payload) || !parseDeviceInfoReply(payload, dev, out_info)) {
         out_error = "DeviceInfo parse failed";
         return false;
     }
 
-    // 2. SystemInfo (0x82) -> gives us model and part number.
+    // 2. SystemInfo (0x82)
     if (!exchange(buildSystemInfoReq(), reply, out_error)) return false;
     if (!parseFrame(reply, dev, cmd, status, payload) || !parseSystemInfoReply(payload, out_info)) {
         out_error = "SystemInfo parse failed";
         return false;
     }
 
-    // 3. VersionInfo (0x84) -> gives us MasterLibraryVersion.
+    // 3. VersionInfo (0x84)
     if (!exchange(buildVersionInfoReq(), reply, out_error)) return false;
     if (!parseFrame(reply, dev, cmd, status, payload) || !parseVersionInfoReply(payload, out_info)) {
         out_error = "VersionInfo parse failed";
         return false;
     }
 
-    // 4. VerifySecurity (0x90) -> unlocks the board using hash of serial/model/part/version.
+    // 4. VerifySecurity (0x90)
     if (!exchange(buildVerifySecurityReq(out_info), reply, out_error)) return false;
     if (!parseFrame(reply, dev, cmd, status, payload)) {
         out_error = "VerifySecurity failed";
@@ -173,4 +186,4 @@ bool UsbTransport::handshake(BoardInfo& out_info, std::string& out_error) {
     return true;
 }
 
-}  // namespace fitpro
+}  // namespace fitness_app

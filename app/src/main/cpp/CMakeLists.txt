@@ -45,7 +45,7 @@ target_compile_definitions(usb1 PRIVATE
 
 add_library(nordictrack_native SHARED
     hello_triangle.cpp
-    fitpro_codec.cpp
+    board_codec.cpp
     usb_transport.cpp
 )
 
