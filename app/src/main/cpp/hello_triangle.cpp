@@ -5,9 +5,11 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cstdio>
 #include <mutex>
 #include <string>
 #include <thread>
+#include <vector>
 
 #include "board_codec.hpp"
 #include "usb_transport.hpp"
@@ -25,7 +27,6 @@ fitness_app::Telemetry gTelemetry;
 int gPendingTargetLevel = -1;
 std::atomic<bool> gRunning{false};
 std::thread gPollThread;
-std::string gStatusText;
 
 void stopPollThread() {
     gRunning = false;
@@ -85,6 +86,41 @@ void pollLoop() {
 
         std::this_thread::sleep_for(std::chrono::milliseconds(150));
     }
+}
+
+std::string formatTelemetryList() {
+    fitness_app::Telemetry t;
+    {
+        std::lock_guard<std::mutex> lock(gStateMutex);
+        t = gTelemetry;
+    }
+
+    uint32_t mins = t.running_time_sec / 60;
+    uint32_t secs = t.running_time_sec % 60;
+
+    char buf[512];
+    std::snprintf(
+        buf, sizeof(buf),
+        "speed: %u (raw)\n"
+        "resistance: %d \n"
+        "watts: %d \n"
+        "distance: %u \n"
+        "rpm: %d \n"
+        "calories: %.1f \n"
+        "running time: %u:%02u (%us) \n"
+        "status: %s \n",
+        static_cast<unsigned>(t.raw_actual_kph),
+        t.resistance_level,
+        t.watts,
+        t.current_distance,
+        t.rpm,
+        t.calories_kcal,
+        mins,
+        secs,
+        t.running_time_sec,
+        fitness_app::workoutModeToString(t.workout_mode)
+    );
+    return std::string(buf);
 }
 
 }  // namespace
@@ -164,6 +200,14 @@ Java_com_ifit_dashboard_MainActivity_nativeShutdownUsb(
     jclass
 ) {
     stopPollThread();
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_ifit_dashboard_MainActivity_nativeGetStatus(
+    JNIEnv* env,
+    jclass
+) {
+    return env->NewStringUTF(formatTelemetryList().c_str());
 }
 
 }  // extern "C"

@@ -12,43 +12,28 @@
 # Output: ~/captures/<timestamp>[_tag]/  one .txt per step + _log.txt with
 # start/end times, so the real gaps between steps can be worked out.
 
-MAX=22
-U="${1:-$(termux-usb -l | grep -o '/dev/bus/usb/[0-9]*/[0-9]*' | head -1)}"
-[ -n "$U" ] || { echo "no USB device found (termux-usb -l)"; exit 1; }
 
-OUT="$HOME/captures/$(date +%Y%m%d_%H%M%S)${2:+_$2}"
-mkdir -p "$OUT" || exit 1
-LOG="$OUT/_log.txt"
+set -e
 
-log() { echo "$(date +%T.%N | cut -c1-12)  $*" | tee -a "$LOG"; }
+TAG="${SNAP_TAG:-targets}"
+BITS="${SNAP_BITS:-2,3,4,5,11,12,13,16,42}"
+LOG_DIR="$HOME/snaps"
+mkdir -p "$LOG_DIR"
 
-# run NAME STAGE_ARGS...   -> runs one stage, saves output to NAME.txt
-run() {
-  name=$1; shift
-  log "START $name  ($*)"
-  STAGE_ARGS="$*" termux-usb -r -e "$HOME/run.sh" "$U" 2>&1 | tee "$OUT/$name.txt"
-  log "END   $name"
-}
+# Pass USB node as $1, or auto-detect first entry from termux-usb -l
+USB_DEV="${1:-}"
+if [ -z "$USB_DEV" ]; then
+    USB_DEV="$(termux-usb -l | tr -d '[]\" ,' | awk 'NF{print $1; exit}')"
+fi
 
-wait_s() { log "sleep $1"; sleep "$1"; }
+if [ -z "$USB_DEV" ]; then
+    echo "No USB device path found. Pass /dev/bus/usb/001/00X as argument." >&2
+    exit 1
+fi
 
-log "device=$U  max=$MAX  out=$OUT"
-echo "Start pedalling now. Beginning in 5 s..."
-sleep 5
+LOG_FILE="$LOG_DIR/${TAG}_$(date +%Y%m%d_%H%M%S).log"
+echo "Using USB device: $USB_DEV"
+echo "Target bits: $BITS"
+echo "Logging to: $LOG_FILE"
 
-# 1. host-set 16, then read it back at ~5 s and ~15 s
-run s16       --max $MAX setres 16
-wait_s 5
-run r16_5s    read
-wait_s 10
-run r16_15s   read
-
-# 2. host-set 22, then read it back the same way
-run s22       --max $MAX setres 22
-wait_s 5
-run r22_5s    read
-wait_s 10
-run r22_15s   read
-
-log "done - files in $OUT"
-echo "Copy off with:  ls $OUT"
+SNAP_TAG="$TAG" SNAP_BITS="$BITS" termux-usb -r -e "$HOME/snap.py" "$USB_DEV" 2>&1 | tee "$LOG_FILE"

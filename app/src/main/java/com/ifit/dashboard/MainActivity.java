@@ -6,19 +6,18 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.Color;
 import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbDeviceConnection;
 import android.hardware.usb.UsbManager;
 import android.opengl.GLSurfaceView;
 import android.os.Bundle;
-import android.widget.TextView;
-import android.widget.Button;
-import android.widget.FrameLayout;
-import android.widget.LinearLayout;
-import android.view.MotionEvent;
-import android.view.Gravity;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.Gravity;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import java.util.HashMap;
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
@@ -49,6 +48,7 @@ public class MainActivity extends Activity {
         int pid
     );
     private static native void nativeShutdownUsb();
+    private static native String nativeGetStatus();
 
     private GLSurfaceView glView;
     private UsbManager usbManager;
@@ -70,11 +70,13 @@ public class MainActivity extends Activity {
             }
         }
     };
-    
+
     private final Runnable uiRefreshRunnable = new Runnable() {
         @Override
         public void run() {
-            statusView.setText(nativeGetStatus());
+            if (text != null) {
+                text.setText(nativeGetStatus());
+            }
             uiHandler.postDelayed(this, 150);
         }
     };
@@ -114,18 +116,18 @@ public class MainActivity extends Activity {
             }
         });
         root.addView(glView);
-        
+
         LinearLayout overlay = new LinearLayout(this);
         overlay.setOrientation(LinearLayout.VERTICAL);
-        overlay.setGravity(Gravity.CENTER_HORIZONTAL);
+        overlay.setGravity(Gravity.START | Gravity.TOP);
         overlay.setPadding(32, 32, 32, 32);
 
         text = new TextView(this);
         text.setTextColor(Color.LTGRAY);
-        text.setTextSize(16f);
-        text.setText("Textbox!");
+        text.setTextSize(18f);
+        text.setText("Waiting for telemetry...");
         overlay.addView(text);
-            
+
         root.addView(overlay);
         setContentView(root);
 
@@ -133,7 +135,6 @@ public class MainActivity extends Activity {
             nativeOnTouch(event.getActionMasked(), event.getX(), event.getY());
             return true;
         });
-        setContentView(glView);
 
         usbManager = (UsbManager) getSystemService(Context.USB_SERVICE);
         registerReceiver(usbReceiver, new IntentFilter(ACTION_USB_PERMISSION));

@@ -1,47 +1,30 @@
 #!/data/data/com.termux/files/usr/bin/python3
 """
 snap.py - one-shot, READ-ONLY snapshot of BrainBoard fields.
-
-Reuses Board / frame / rw_content from fitpro_test.py (same folder), so it
-inherits your pylibs path and USB handling. Sends only ReadWriteData requests
-with an EMPTY write section. It cannot write, unlock, or send any other command.
-
-What it does, in ONE connection (no info commands, no unlock):
-  1. reads each field on its own  -> the reply length gives that field's true size
-  2. re-reads them in chunks of <= 48 payload bytes (a reply is capped at 64 bytes
-     including 5 bytes of header + checksum) and checks that the chunk slices
-     equal the single reads  -> confirms ordering and sizes
-  3. saves everything to ~/snaps/<tag>_<time>.json and prints a summary
-
-Run (the fd is appended by termux-usb; options go in environment variables):
-    chmod +x ~/ifit/snap.py
-    SNAP_TAG=paused1 termux-usb -r -e ~/ifit/snap.py /dev/bus/usb/001/015 2>&1 | tee paused1.txt
-
-Optional environment variables:
-    SNAP_TAG=name        label used in the output file name (default: snap)
-    SNAP_BITS=2,3,5,18   read only these bit numbers (default: the list below)
-
-Paused-state procedure: pause in iFit, screenshot it
-(adb shell screencap -p /sdcard/paused.png), force-stop iFit, then run this at once.
+Defaults to the dashboard target bits: 2,3,4,5,11,12,13,16,42.
 """
 import sys, os, time, json
 from fitpro_test import Board, frame, rw_content, checksum, BF_NAMES, CMD_RW
 
-DEV = 0x07          # FitnessBike, as reported by DeviceInfo
-CHUNK_MAX = 48      # payload bytes per combined request (frame limit 64 = payload + 5)
+DEV = 0x07
+CHUNK_MAX = 48
 
-# expected byte sizes from the app's converter table (IL). Reads measure the real size.
-EXPECT = {42: 1, 2: 2, 3: 2, 4: 4, 5: 2, 10: 4, 11: 4, 12: 1, 13: 4, 18: 2, 19: 4, 20: 4,
-          21: 4, 34: 2, 35: 2, 69: 4, 70: 4, 71: 2, 95: 1, 96: 1, 98: 1, 103: 4, 108: 1}
+TARGET_BITS = [2, 3, 4, 5, 11, 12, 13, 16, 42]
+EXPECT = {
+    42: 1, 2: 2, 3: 2, 4: 4, 5: 2, 10: 4, 11: 4, 12: 1, 13: 4, 16: 2,
+    18: 2, 19: 4, 20: 4, 21: 4, 34: 2, 35: 2, 69: 4, 70: 4, 71: 2,
+    95: 1, 96: 1, 98: 1, 103: 4, 108: 1
+}
 
-MODES = {0: "Unknown", 1: "Idle", 2: "Running", 3: "Pause", 4: "Results", 5: "Debug", 6: "Log",
-         7: "Maintenance", 8: "Dmk", 9: "Demo", 10: "WarmUp", 11: "CoolDown", 12: "Sleep",
-         13: "Resume", 14: "Locked", 20: "PauseOverride"}
+MODES = {
+    0: "Unknown", 1: "Idle", 2: "Running", 3: "Pause", 4: "Results", 5: "Debug", 6: "Log",
+    7: "Maintenance", 8: "Dmk", 9: "Demo", 10: "WarmUp", 11: "CoolDown", 12: "Sleep",
+    13: "Resume", 14: "Locked", 20: "PauseOverride"
+}
 FANS = {0: "Off", 1: "Low", 2: "Medium", 3: "High", 4: "Auto", 5: "Unknown"}
 
 
 def parse(r):
-    """Validate one reply. Returns (status, payload, error)."""
     if len(r) < 5:
         return None, b"", "short or no reply"
     if not (4 <= r[1] <= 64) or r[1] > len(r):
@@ -80,14 +63,14 @@ def decode(bit, data, max_level):
 
 def run(b, bits, tag, outdir):
     bits = sorted(set(bits))
-    if 42 in bits:                       # read max level first so resistance can be decoded
+    if 42 in bits:
         bits.remove(42)
         bits.insert(0, 42)
     t0 = time.monotonic()
     started = time.strftime("%Y-%m-%d %H:%M:%S")
     res, max_level = {}, None
 
-    print("\n=== singles ===")
+    print("\\n=== singles ===")
     for bit in bits:
         t = round(time.monotonic() - t0, 3)
         status, data, err = read_bits(b, [bit])
@@ -112,7 +95,7 @@ def run(b, bits, tag, outdir):
     if cur:
         chunks.append(cur)
 
-    print("\n=== chunked cross-check ===")
+    print("\\n=== chunked cross-check ===")
     cross = []
     for ch in chunks:
         status, data, err = read_bits(b, ch)
@@ -129,7 +112,7 @@ def run(b, bits, tag, outdir):
         cross.append(item)
 
     elapsed = round(time.monotonic() - t0, 3)
-    print(f"\n=== summary ({elapsed} s, max level {max_level}) ===")
+    print(f"\\n=== summary ({elapsed} s, max level {max_level}) ===")
     print(f"{'bit':>3}  {'name':<20} {'size':>4} {'exp':>4}  value")
     for bit in bits:
         e = res[bit]
@@ -150,16 +133,16 @@ def run(b, bits, tag, outdir):
     with open(path, "w") as f:
         json.dump(dict(tag=tag, started=started, elapsed_s=elapsed, max_level=max_level,
                        singles=res, chunks=cross), f, indent=1)
-    print("\nsaved", path)
+    print("\\nsaved", path)
 
 
 def main():
     try:
         fd = int(sys.argv[-1])
     except (ValueError, IndexError):
-        sys.exit("no USB fd - run through termux-usb -r -e (see header)")
+        sys.exit("no USB fd - run through termux-usb -r -e")
     tag = os.environ.get("SNAP_TAG", "snap")
-    bits = [int(x) for x in os.environ["SNAP_BITS"].split(",")] if os.environ.get("SNAP_BITS") else list(EXPECT)
+    bits = [int(x) for x in os.environ["SNAP_BITS"].split(",")] if os.environ.get("SNAP_BITS") else TARGET_BITS
     b = Board(fd)
     run(b, bits, tag, os.path.expanduser("~/snaps"))
 

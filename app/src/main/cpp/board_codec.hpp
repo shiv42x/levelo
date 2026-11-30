@@ -34,6 +34,26 @@ enum class CmdStatus : uint8_t {
     CommFailed      = 9,
 };
 
+// ConsoleState enum from modeConverter (bit 12: WorkoutMode).
+enum class WorkoutMode : uint8_t {
+    Unknown       = 0,
+    Idle          = 1,
+    Running       = 2,
+    Pause         = 3,
+    Results       = 4,
+    Debug         = 5,
+    Log           = 6,
+    Maintenance   = 7,
+    Dmk           = 8,
+    Demo          = 9,
+    WarmUp        = 10,
+    CoolDown      = 11,
+    Sleep         = 12,
+    Resume        = 13,
+    Locked        = 14,
+    PauseOverride = 20,
+};
+
 // Identity values read from the board during the startup handshake.
 struct BoardInfo {
     uint8_t  device_id          = 0x07;
@@ -45,24 +65,31 @@ struct BoardInfo {
 
 // Live bike metrics decoded from ReadWriteData replies.
 struct Telemetry {
-    int resistance_level    = 0;
-    int rpm                 = 0;
-    int max_resistance      = 22;
-    bool valid              = false;
+    int         resistance_level    = 0;      // Bit 2: Resistance (decoded 1..max)
+    int         watts               = 0;      // Bit 3: Watts (u16)
+    uint32_t    current_distance    = 0;      // Bit 4: CurrentDistance (u32, raw units)
+    int         rpm                 = 0;      // Bit 5: Rpm (u16)
+    uint32_t    running_time_sec    = 0;      // Bit 11: RunningTime (u32 seconds)
+    WorkoutMode workout_mode        = WorkoutMode::Unknown; // Bit 12: WorkoutMode (u8)
+    double      calories_kcal       = 0.0;    // Bit 13: Calories (u32 * 1024 / 1e8)
+    uint16_t    raw_actual_kph      = 0;      // Bit 16: ActualKph (u16, scaling untraced)
+    int         max_resistance      = 22;     // Bit 42: MaxResistanceLevel (u8)
+    // Note: AvgBurnRate (bit 84) is unsupported on this bike's DeviceInfo bitmap.
+    bool        valid               = false;
 };
 
 // Packet framing: [device][len][cmd][content...][checksum]
 std::vector<uint8_t> buildFrame(
     uint8_t                     device,
-    Command                     cmd, 
+    Command                     cmd,
     const std::vector<uint8_t>& content
 );
 
 bool parseFrame(
-    const std::vector<uint8_t>& raw, 
-    uint8_t&                    out_device, 
+    const std::vector<uint8_t>& raw,
+    uint8_t&                    out_device,
     uint8_t&                    out_cmd,
-    CmdStatus&                  out_status, 
+    CmdStatus&                  out_status,
     std::vector<uint8_t>&       out_payload
 );
 
@@ -75,41 +102,48 @@ std::vector<uint8_t> buildVerifySecurityReq(
 );
 
 bool parseDeviceInfoReply(
-    const std::vector<uint8_t>& payload, 
-    uint8_t                     reply_device, 
+    const std::vector<uint8_t>& payload,
+    uint8_t                     reply_device,
     BoardInfo&                  info
 );
 bool parseSystemInfoReply(
-    const std::vector<uint8_t>& payload, 
+    const std::vector<uint8_t>& payload,
     BoardInfo&                  info
 );
 bool parseVersionInfoReply(
-    const std::vector<uint8_t>& payload, 
+    const std::vector<uint8_t>& payload,
     BoardInfo&                  info
 );
 
 // Resistance conversion between level (1..22) and raw 16-bit board value
 uint16_t encodeResistance(
-    int level, 
+    int level,
     int max_resistance
 );
 int decodeResistance(
-    uint16_t raw, 
+    uint16_t raw,
     int      max_resistance
 );
 
-// ReadWriteData (0x02) helpers for Resistance (bit 2), Rpm (bit 5), MaxResistanceLevel (bit 42)
+const char* workoutModeToString(
+    WorkoutMode mode
+);
+
+// ReadWriteData (0x02) helpers for supported dashboard telemetry bits:
+//   2 (Resistance), 3 (Watts), 4 (CurrentDistance), 5 (Rpm),
+//   11 (RunningTime), 12 (WorkoutMode), 13 (Calories),
+//   16 (ActualKph), 42 (MaxResistanceLevel)
 std::vector<uint8_t> buildPollTelemetryReq(
     uint8_t device_id
 );
 std::vector<uint8_t> buildWriteResistanceReq(
-    uint8_t device_id, 
-    int     level, 
+    uint8_t device_id,
+    int     level,
     int     max_resistance
 );
 bool parseTelemetryReply(
-    const std::vector<uint8_t>& payload, 
+    const std::vector<uint8_t>& payload,
     Telemetry&                  out
 );
 
-}
+}  // namespace fitness_app
