@@ -69,7 +69,8 @@ void pollLoop() {
             }
         }
 
-        auto poll_req = fitness_app::buildPollTelemetryReq(gBoardInfo.device_id);
+        // auto poll_req = fitness_app::buildPollTelemetryReq(gBoardInfo.device_id);
+        auto poll_req = fitness_app::getDefaultTelemetryReadReq();
         if (gUsb.exchange(poll_req, reply, err)) {
             if (fitness_app::parseFrame(reply, dev, cmd, status, payload)) {
                 fitness_app::Telemetry t;

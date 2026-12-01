@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -78,6 +79,9 @@ struct Telemetry {
     bool        valid               = false;
 };
 
+inline constexpr std::array<uint8_t, 12> kDefaultTelemetryReadReq = 
+    {0x07, 0x0c, 0x02, 0x00, 0x06, 0x3c, 0x38, 0x01, 0x00, 0x00, 0x04, 0x94};
+
 // Packet framing: [device][len][cmd][content...][checksum]
 std::vector<uint8_t> buildFrame(
     uint8_t                     device,
@@ -128,6 +132,8 @@ int decodeResistance(
 const char* workoutModeToString(
     WorkoutMode mode
 );
+
+std::array<uint8_t, 12> getDefaultTelemetryReadReq();
 
 // ReadWriteData (0x02) helpers for supported dashboard telemetry bits:
 //   2 (Resistance), 3 (Watts), 4 (CurrentDistance), 5 (Rpm),

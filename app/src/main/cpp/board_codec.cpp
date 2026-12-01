@@ -60,7 +60,7 @@ void appendBitmapSection(
     }
 }
 
-}  // namespace
+}
 
 std::vector<uint8_t> buildFrame(
     uint8_t                     device,
@@ -219,6 +219,11 @@ const char* workoutModeToString(
     }
 }
 
+std::array<uint8_t, 12> getDefaultTelemetryReadReq() 
+{
+    return kDefaultTelemetryReadReq;
+}
+
 std::vector<uint8_t> buildPollTelemetryReq(
     uint8_t device_id
 ) {
@@ -287,4 +292,4 @@ bool parseTelemetryReply(
     return true;
 }
 
-}  // namespace fitness_app
+} 
