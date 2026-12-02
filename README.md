@@ -3,7 +3,6 @@
 ## Android App to Replace iFit on NordicTrack Exercise Machines
 
 - once you've entered "privelege mode" on your machine's android console, you may install through the apk (in releases) for a featureful android application that:
-  - replaces the garbage the machine ships with (already a win)
   - clean anti-aliased UI thanks to rendering with SDFs
   - comes with all the paid subscription features (user profiles, workout history and analytics, etc.)
   - is open source, so you can fork and do whatever
