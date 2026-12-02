@@ -1,6 +1,6 @@
 #pragma once
 
-#include "board_codec.hpp"
+#include "board_codec/board_codec.hpp"
 #include <cstdint>
 #include <string>
 #include <vector>

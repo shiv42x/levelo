@@ -292,4 +292,14 @@ bool parseTelemetryReply(
     return true;
 }
 
+std::vector<uint8_t> buildWriteWorkoutModeReq(uint8_t device_id, WorkoutMode mode) {
+    // Write section: bit 12 (WorkoutMode, 1 byte) -> N = 2, byte 0 = 0x00, byte 1 = (1 << 4) = 0x10
+    std::vector<uint8_t> content = {
+        0x02, 0x00, 0x10,
+        static_cast<uint8_t>(mode),
+        0x00  // Read section: empty
+    };
+    return buildFrame(device_id, Command::ReadWriteData, content);
+}
+
 } 

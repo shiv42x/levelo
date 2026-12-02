@@ -147,6 +147,10 @@ std::vector<uint8_t> buildWriteResistanceReq(
     int     level,
     int     max_resistance
 );
+std::vector<uint8_t> buildWriteWorkoutModeReq(
+    uint8_t     device_id,
+    WorkoutMode mode
+);
 bool parseTelemetryReply(
     const std::vector<uint8_t>& payload,
     Telemetry&                  out

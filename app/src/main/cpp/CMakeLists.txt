@@ -14,6 +14,16 @@ if(NOT libusb_POPULATED)
     FetchContent_Populate(libusb)
 endif()
 
+set(STB_DIR ${CMAKE_CURRENT_BINARY_DIR}/stb)
+file(MAKE_DIRECTORY ${STB_DIR})
+if(NOT EXISTS ${STB_DIR}/stb_truetype.h)
+    file(DOWNLOAD
+        https://raw.githubusercontent.com/nothings/stb/master/stb_truetype.h
+        ${STB_DIR}/stb_truetype.h
+        TLS_VERIFY ON
+    )
+endif()
+
 add_library(usb1 STATIC
     ${libusb_SOURCE_DIR}/libusb/core.c
     ${libusb_SOURCE_DIR}/libusb/descriptor.c
@@ -43,9 +53,17 @@ target_compile_definitions(usb1 PRIVATE
 )
 
 add_library(fitness_native SHARED
-    dashboard_renderer.cpp
-    board_codec.cpp
-    usb_transport.cpp
+    app/app.cpp
+    board_codec/board_codec.cpp
+    usb_transport/usb_transport.cpp
+    workout/workout_manager.cpp
+    render/opengl_renderer.cpp
+    jni/telemetry_jni.cpp
+)
+
+target_include_directories(fitness_native PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${STB_DIR}
 )
 
 find_library(log-lib log)
