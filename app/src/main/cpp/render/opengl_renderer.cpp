@@ -436,7 +436,7 @@ void OpenGLRenderer::onDrawFrame() {
     // Right 44%: CONTROLS panel
     Rect rightPanel{leftPanel.x + leftPanel.w + pad, pad, w - (leftPanel.x + leftPanel.w + pad * 2.0f), h - pad * 2.0f};
     drawRect(rightPanel, 14.0f, {0.09f, 0.065f, 0.145f, 1.0f}, cardBorder, 1.5f);
-    drawText("CONTROLS", rightPanel.x + rightPanel.w * 0.5f, rightPanel.y + 36.0f, 0.65f, highlight, true);
+    drawText("RESISTANCE", rightPanel.x + rightPanel.w * 0.5f, rightPanel.y + 36.0f, 0.65f, highlight, true);
 
     // 1-22 Resistance Grid (6 cols x 4 rows)
     const float ctrlPad = 16.0f;
