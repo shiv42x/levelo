@@ -405,7 +405,7 @@ void OpenGLRenderer::onDrawFrame() {
     drawMetricCard(2, 0, "RUNNING TIME", buf, textMain);
 
     std::snprintf(buf, sizeof(buf), "%d RPM", pkt.telemetry.rpm);
-    drawMetricCard(0, 1, "SPEED / RPM", buf, textMain);
+    drawMetricCard(0, 1, "RPM", buf, textMain);
 
     drawMetricCard(1, 1, "WORKOUT STATE", phaseLabel(pkt.phase), highlight);
 

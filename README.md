@@ -12,3 +12,6 @@
   - emulate a real bike route in your machine by dynamically changing resistance and other parameters
   - connect with other apps (e.g. home assistant to view your entire workout history and do some analytics)
   - race your friends
+  
+ ## Dashboard: 
+ ![App Screenshot](screens/fitness_dash.png)
