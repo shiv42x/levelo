@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- NordicTrack / iFit board (0x213c:0x0002) -->
+    <!-- Fitness Bike Controller (0x213c:0x0002) -->
     <usb-device vendor-id="8508" product-id="2" />
 </resources>

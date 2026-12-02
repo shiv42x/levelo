@@ -1,4 +1,4 @@
-package com.ifit.dashboard;
+package com.fitness.dashboard;
 
 import android.app.Activity;
 import android.app.PendingIntent;
@@ -24,10 +24,10 @@ import javax.microedition.khronos.opengles.GL10;
 
 public class MainActivity extends Activity {
     static {
-        System.loadLibrary("nordictrack_native");
+        System.loadLibrary("fitness_native");
     }
 
-    private static final String ACTION_USB_PERMISSION = "com.ifit.dashboard.USB_PERMISSION";
+    private static final String ACTION_USB_PERMISSION = "com.fitness.dashboard.USB_PERMISSION";
     private static final int TARGET_VID = 0x213c;
     private static final int TARGET_PID = 0x0002;
 

@@ -6,7 +6,7 @@
 #include <iomanip>
 #include <sstream>
 
-#define LOG_TAG "NordicTrackNative"
+#define LOG_TAG "FitnessNative"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 
@@ -107,6 +107,44 @@ void UsbTransport::close() {
         ctx_ = nullptr;
     }
 }
+
+bool UsbTransport::exchange(
+    const std::array<uint8_t, 12>& req,
+    std::vector<uint8_t>&       reply,
+    std::string&                out_error
+) {
+    if (!handle_) {
+        out_error = "USB not open";
+        return false;
+    }
+
+    int transferred = 0;
+    uint8_t tx[64] = {};
+    size_t tx_len = std::min(req.size(), sizeof(tx));
+    std::copy(req.begin(), req.begin() + tx_len, tx);
+
+    LOGI("TX: %s", toHex(tx, tx_len).c_str());
+    int rc = libusb_interrupt_transfer(handle_, kEndpointOut, tx, static_cast<int>(tx_len), &transferred, kTimeoutMs);
+    if (rc != LIBUSB_SUCCESS) {
+        out_error = std::string("USB write failed: ") + libusb_error_name(rc);
+        LOGE("%s", out_error.c_str());
+        return false;
+    }
+
+    uint8_t rx[64] = {};
+    int rx_len = 0;
+    rc = libusb_interrupt_transfer(handle_, kEndpointIn, rx, sizeof(rx), &rx_len, kTimeoutMs);
+    if (rc != LIBUSB_SUCCESS || rx_len <= 0) {
+        out_error = std::string("USB read failed: ") + libusb_error_name(rc);
+        LOGE("%s", out_error.c_str());
+        return false;
+    }
+
+    LOGI("RX: %s", toHex(rx, static_cast<size_t>(rx_len)).c_str());
+    reply.assign(rx, rx + rx_len);
+    return true;
+}
+
 
 bool UsbTransport::exchange(
     const std::vector<uint8_t>& req,

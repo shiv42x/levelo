@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "com.ifit.dashboard"
+    namespace = "com.fitness.dashboard"
     compileSdk = 28
 
     defaultConfig {
-        applicationId = "com.ifit.dashboard"
+        applicationId = "com.fitness.dashboard"
         minSdk = 24
         targetSdk = 28
         versionCode = 1

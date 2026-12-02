@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(nordictrack_native LANGUAGES C CXX)
+project(fitness_native LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -34,7 +34,6 @@ target_include_directories(usb1 PUBLIC
 target_compile_definitions(usb1 PRIVATE
     OS_LINUX=1
     THREADS_POSIX=1
-    DEFAULT_VISIBILITY=
     _GNU_SOURCE=1
     HAVE_SYS_TIME_H=1
     HAVE_EVENTFD=1
@@ -43,8 +42,8 @@ target_compile_definitions(usb1 PRIVATE
     POLL_NFDS_TYPE=nfds_t
 )
 
-add_library(nordictrack_native SHARED
-    hello_triangle.cpp
+add_library(fitness_native SHARED
+    dashboard_renderer.cpp
     board_codec.cpp
     usb_transport.cpp
 )
@@ -52,7 +51,7 @@ add_library(nordictrack_native SHARED
 find_library(log-lib log)
 find_library(gles3-lib GLESv3)
 
-target_link_libraries(nordictrack_native
+target_link_libraries(fitness_native
     usb1
     ${gles3-lib}
     ${log-lib}

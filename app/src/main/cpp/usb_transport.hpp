@@ -36,6 +36,11 @@ public:
         std::string& out_error
     );
     bool exchange(
+    const std::array<uint8_t, 12>& req,
+    std::vector<uint8_t>&       reply,
+    std::string&                out_error
+    );
+    bool exchange(
         const std::vector<uint8_t>& req,
         std::vector<uint8_t>&       reply,
         std::string&                out_error

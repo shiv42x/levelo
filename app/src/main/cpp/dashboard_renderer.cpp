@@ -129,7 +129,7 @@ std::string formatTelemetryList() {
 extern "C" {
 
 JNIEXPORT void JNICALL
-Java_com_ifit_dashboard_MainActivity_nativeOnSurfaceCreated(
+Java_com_fitness_dashboard_MainActivity_nativeOnSurfaceCreated(
     JNIEnv*,
     jclass
 ) {
@@ -140,7 +140,7 @@ Java_com_ifit_dashboard_MainActivity_nativeOnSurfaceCreated(
 }
 
 JNIEXPORT void JNICALL
-Java_com_ifit_dashboard_MainActivity_nativeOnSurfaceChanged(
+Java_com_fitness_dashboard_MainActivity_nativeOnSurfaceChanged(
     JNIEnv*,
     jclass,
     jint width,
@@ -150,7 +150,7 @@ Java_com_ifit_dashboard_MainActivity_nativeOnSurfaceChanged(
 }
 
 JNIEXPORT void JNICALL
-Java_com_ifit_dashboard_MainActivity_nativeOnDrawFrame(
+Java_com_fitness_dashboard_MainActivity_nativeOnDrawFrame(
     JNIEnv*,
     jclass
 ) {
@@ -158,7 +158,7 @@ Java_com_ifit_dashboard_MainActivity_nativeOnDrawFrame(
 }
 
 JNIEXPORT void JNICALL
-Java_com_ifit_dashboard_MainActivity_nativeOnTouch(
+Java_com_fitness_dashboard_MainActivity_nativeOnTouch(
     JNIEnv*,
     jclass,
     jint   action,
@@ -171,7 +171,7 @@ Java_com_ifit_dashboard_MainActivity_nativeOnTouch(
 }
 
 JNIEXPORT jboolean JNICALL
-Java_com_ifit_dashboard_MainActivity_nativeInitUsb(
+Java_com_fitness_dashboard_MainActivity_nativeInitUsb(
     JNIEnv*,
     jclass,
     jint fd,
@@ -196,7 +196,7 @@ Java_com_ifit_dashboard_MainActivity_nativeInitUsb(
 }
 
 JNIEXPORT void JNICALL
-Java_com_ifit_dashboard_MainActivity_nativeShutdownUsb(
+Java_com_fitness_dashboard_MainActivity_nativeShutdownUsb(
     JNIEnv*,
     jclass
 ) {
@@ -204,7 +204,7 @@ Java_com_ifit_dashboard_MainActivity_nativeShutdownUsb(
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_ifit_dashboard_MainActivity_nativeGetStatus(
+Java_com_fitness_dashboard_MainActivity_nativeGetStatus(
     JNIEnv* env,
     jclass
 ) {
