@@ -9,7 +9,7 @@
   - is open source, so you can fork and do whatever
  
 - one day this app might be able to (in decreasing order of likelihood):
-  - run in the background with a dynamic island displaying live stats, while you use the console for watching your favorite tv shows or anime 
+  - run in the background with a dynamic island displaying live stats, while you use the console for watching your favorite tv shows
   - emulate a real bike route in your machine by dynamically changing resistance and other parameters
   - connect with other apps (e.g. home assistant to view your entire workout history and do some analytics)
   - race your friends
