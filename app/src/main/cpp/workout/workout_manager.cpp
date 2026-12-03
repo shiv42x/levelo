@@ -64,6 +64,8 @@ void WorkoutManager::startWorkout() {
     std::lock_guard<std::mutex> lock(mutex_);
     pendingWorkoutMode_ = WorkoutMode::Running;  // WorkoutMode = 2
     hasPendingWorkoutModeWrite_ = true;
+    selectedResistance_ = 1;
+    hasPendingResistanceWrite_ = true;
     phase_ = WorkoutState::ACTIVE;
     pauseElapsedSec_ = 0;
     pausedTimeSec_ = 0;
@@ -74,6 +76,8 @@ void WorkoutManager::stopWorkout() {
     if (phase_ == WorkoutState::ACTIVE || phase_ == WorkoutState::PAUSED) {
         pendingWorkoutMode_ = WorkoutMode::Results;  // WorkoutMode = 4
         hasPendingWorkoutModeWrite_ = true;
+        selectedResistance_ = 1;
+        hasPendingResistanceWrite_ = true        
         pendingIdleAfterResults_ = true;
         phase_ = WorkoutState::RESULTS;
     }
