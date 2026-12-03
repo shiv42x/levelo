@@ -76,8 +76,10 @@ void WorkoutManager::stopWorkout() {
     if (phase_ == WorkoutState::ACTIVE || phase_ == WorkoutState::PAUSED) {
         pendingWorkoutMode_ = WorkoutMode::Results;  // WorkoutMode = 4
         hasPendingWorkoutModeWrite_ = true;
-        selectedResistance_ = 1;
-        hasPendingResistanceWrite_ = true        
+        
+        // test this, hardware should automatically drop resistance to 0 after 30s of IDLE
+        // selectedResistance_ = 1;
+        // hasPendingResistanceWrite_ = true        
         pendingIdleAfterResults_ = true;
         phase_ = WorkoutState::RESULTS;
     }
