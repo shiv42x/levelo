@@ -4,16 +4,16 @@
 ### Dashboard: 
  ![App Screenshot](screens/fitness_dash.png)
 
-- once you've entered "privilege mode" on your machine's android console, you may install through the apk (in releases) for a featureful android application.
+once you've entered "privilege mode" on your machine's android console, you may install through the apk (in releases) for a featureful android application.
 
  ### Technical Details
-  - Only tested on Android 7
-  - Java imports the compiled C++ code as a library and calls it via JNI
-  - Rendering handled with OpenGL and shader code (tablet has GPU)
-
+  - only tested on Android 7
+  - java imports the compiled C++ code as a library and calls it via JNI
+  - rendering handled with OpenGL and shader code (tablet has GPU)
+---
 - one day this app might be able to (in decreasing order of likelihood):
   - have all the paid subscription features (user profiles, workout history and analytics, etc.)
-  - run in the background with a dynamic island displaying live stats, while you use the console for watching your favorite tv shows
+  - run in the background with a dynamic island displaying live stats, while you use the console to watch your favorite tv shows
   - emulate a real bike route in your machine by dynamically changing resistance and other parameters
   - connect with other apps (e.g. home assistant to view your entire workout history and do some analytics)
   - race your friends 
